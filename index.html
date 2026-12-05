@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Regional Public School</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  body { font-family: 'Segoe UI', system-ui, sans-serif; }
+  .fade-in { animation: fadeIn 0.3s ease-in; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+  .card-hover { transition: all 0.2s ease; }
+</style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+
+<!-- LOGIN SCREEN -->
+<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
+  <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
+    <div class="text-center mb-6">
+      <div class="w-20 h-20 bg-blue-600 rounded-full mx-auto flex items-center justify-center text-white text-3xl mb-3">🏫</div>
+      <h1 class="text-2xl font-bold text-gray-800">Regional Public School</h1>
+      <p class="text-gray-500 text-sm mt-1">School Management Portal</p>
+    </div>
+    
+    <div class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">User ID</label>
+        <input id="loginId" type="text" placeholder="e.g. admin / STU001" 
+          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+      </div>
+      <div>
+        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
+        <input id="loginPass" type="password" placeholder="Enter password" 
+          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
+      </div>
+      <button onclick="login()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition">
+        Login
+      </button>
+      <p id="loginErr" class="text-red-500 text-sm text-center hidden"></p>
+    </div>
+
+    <div class="mt-6 pt-4 border-t border-gray-200 text-xs text-gray-500 space-y-1">
+      <p class="font-semibold text-gray-700">Demo Credentials:</p>
+      <p>👑 Admin: <code class="bg-gray-100 px-1 rounded">admin</code> / <code class="bg-gray-100 px-1 rounded">admin123</code></p>
+      <p>👨‍🏫 Teacher: <code class="bg-gray-100 px-1 rounded">TCH001</code> / <code class="bg-gray-100 px-1 rounded">teacher123</code></p>
+      <p>👨‍🎓 Student: <code class="bg-gray-100 px-1 rounded">STU001</code> / <code class="bg-gray-100 px-1 rounded">student123</code></p>
+      <p>👨‍👧 Parent: <code class="bg-gray-100 px-1 rounded">PAR001</code> / <code class="bg-gray-100 px-1 rounded">parent123</code></p>
+    </div>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="appScreen" class="hidden min-h-screen">
+  <!-- Top Nav -->
+  <nav class="bg-blue-700 text-white shadow-lg sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <span class="text-2xl">🏫</span>
+        <div>
+          <h1 class="font-bold text-lg leading-tight">Regional Public School</h1>
+          <p id="navUser" class="text-xs text-blue-200"></p>
+        </div>
+      </div>
+      <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-medium transition">
+        Logout
+      </button>
+    </div>
+  </nav>
+
+  <div class="max-w-7xl mx-auto p-4">
+    <!-- Dashboard Cards -->
+    <div id="dashboard" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6"></div>
+
+    <!-- Content Area -->
+    <div id="content" class="bg-white rounded-2xl shadow-md p-6 fade-in"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA LAYER - localStorage based (free forever, no backend)
+// ============================================================
+const DB = {
+  get: (k) => JSON.parse(localStorage.getItem('rps_' + k) || 'null'),
+  set: (k, v) => localStorage.setItem('rps_' + k, JSON.stringify(v))
+};
+
+// Initialize with demo data on first run
+function initData() {
+  if (DB.get('initialized')) return;
+  
+  DB.set('users', [
+    { id: 'admin', pass: 'admin123', role: 'admin', name: 'Principal Sahab' },
+    { id: 'TCH001', pass: 'teacher123', role: 'teacher', name: 'Mr. Rahman', subject: 'Math' },
+    { id: 'TCH002', pass: 'teacher123', role: 'teacher', name: 'Ms. Fatima', subject: 'Science' },
+    { id: 'STU001', pass: 'student123', role: 'student', name: 'Muntazir Alam', class: '10-A', roll: 1 },
+    { id: 'STU002', pass: 'student123', role: 'student', name: 'Ayaan Khan', class: '10-A', roll: 2 },
+    { id: 'STU003', pass: 'student123', role: 'student', name: 'Zara Sheikh', class: '10-A', roll: 3 },
+    { id: 'PAR001', pass: 'parent123', role: 'parent', name: 'Mr. Alam (Parent)', childId: 'STU001' }
+  ]);
+
+  DB.set('notices', [
+    { id: 1, title: 'Annual Exam Schedule Released', body: 'Annual exams will start from 15th March 2025. Check timetable section for details.', date: '2025-02-20', by: 'Principal' },
+    { id: 2, title: 'Parent-Teacher Meeting', body: 'PTM scheduled on 25th Feb 2025 from 10 AM to 1 PM. All parents are requested to attend.', date: '2025-02-18', by: 'Principal' },
+    { id: 3, title: 'Holiday Notice - Holi', body: 'School will remain closed from 13-15 March 2025 on account of Holi.', date: '2025-02-15', by: 'Principal' }
+  ]);
+
+  DB.set('attendance', {
+    'STU001': { '2025-02-20': 'Present', '2025-02-21': 'Present', '2025-02-22': 'Absent' },
+    'STU002': { '2025-02-20': 'Present', '2025-02-21': 'Absent', '2025-02-22': 'Present' }
+  });
+
+  DB.set('results', {
+    'STU001': [
+      { exam: 'Mid Term', subject: 'Math', marks: 85, total: 100 },
+      { exam: 'Mid Term', subject: 'Science', marks: 78, total: 100 },
+      { exam: 'Mid Term', subject: 'English', marks: 92, total: 100 },
+      { exam: 'Mid Term', subject: 'Hindi', marks: 88, total: 100 }
+    ]
+  });
+
+  DB.set('timetable', {
+    '10-A': [
+      { day: 'Monday', periods: ['Math', 'Science', 'English', 'Hindi', 'Break', 'Computer', 'PE'] },
+      { day: 'Tuesday', periods: ['Science', 'Math', 'Hindi', 'English', 'Break', 'Social', 'Art'] },
+      { day: 'Wednesday', periods: ['English', 'Hindi', 'Math', 'Science', 'Break', 'Computer', 'PE'] },
+      { day: 'Thursday', periods: ['Hindi', 'English', 'Science', 'Math', 'Break', 'Social', 'Library'] },
+      { day: 'Friday', periods: ['Math', 'Science', 'English', 'Hindi', 'Break', 'Computer', 'Assembly'] }
+    ]
+  });
+
+  DB.set('homework', [
+    { id: 1, class: '10-A', subject: 'Math', title: 'Chapter 5 Exercise', desc: 'Solve Q1 to Q10 from Chapter 5', due: '2025-02-25', by: 'Mr. Rahman' },
+    { id: 2, class: '10-A', subject: 'Science', title: 'Physics Numericals', desc: 'Complete numericals from page 45-47', due: '2025-02-24', by: 'Ms. Fatima' }
+  ]);
+
+  DB.set('fees', {
+    'STU001': [
+      { term: 'Term 1', amount: 15000, paid: 15000, status: 'Paid', date: '2025-01-10' },
+      { term: 'Term 2', amount: 15000, paid: 0, status: 'Pending', date: '-' }
+    ],
+    'STU002': [
+      { term: 'Term 1', amount: 15000, paid: 15000, status: 'Paid', date: '2025-01-12' }
+    ]
+  });
+
+  DB.set('initialized', true);
+}
+
+// ============================================================
+// AUTH
+// ============================================================
+let currentUser = null;
+
+function login() {
+  const id = document.getElementById('loginId').value.trim();
+  const pass = document.getElementById('loginPass').value;
+  const err = document.getElementById('loginErr');
+  
+  const user = DB.get('users').find(u => u.id === id && u.pass === pass);
+  
+  if (!user) {
+    err.textContent = 'Invalid ID or password!';
+    err.classList.remove('hidden');
+    return;
+  }
+  
+  err.classList.add('hidden');
+  currentUser = user;
+  localStorage.setItem('rps_session', id);
+  showApp();
+}
+
+function logout() {
+  currentUser = null;
+  localStorage.removeItem('rps_session');
+  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('loginScreen').classList.remove('hidden');
+  document.getElementById('loginId').value = '';
+  document.getElementById('loginPass').value = '';
+}
+
+function showApp() {
+  document.getElementById('loginScreen').classList.add('hidden');
+  document.getElementById('appScreen').classList.remove('hidden');
+  
+  const roleEmoji = { admin: '👑', teacher: '👨‍🏫', student: '👨‍🎓', parent: '👨‍👧' };
+  document.getElementById('navUser').textContent = 
+    `${roleEmoji[currentUser.role]} ${currentUser.name} (${currentUser.role.toUpperCase()})`;
+  
+  renderDashboard();
+  showSection('notices');
+}
+
+// ============================================================
+// DASHBOARD
+// ============================================================
+function renderDashboard() {
+  const dashboard = document.getElementById('dashboard');
+  const cards = getDashboardCards();
+  dashboard.innerHTML = cards.map(c => `
+    <button onclick="showSection('${c.section}')" 
+      class="card-hover bg-white p-4 rounded-xl shadow text-left">
+      <div class="text-3xl mb-2">${c.icon}</div>
+      <div class="font-semibold text-gray-800 text-sm">${c.label}</div>
+      <div class="text-xs text-gray-500 mt-1">${c.hint || ''}</div>
+    </button>
+  `).join('');
+}
+
+function getDashboardCards() {
+  const role = currentUser.role;
+  const cards = {
+    admin: [
+      { icon: '📢', label: 'Notices', section: 'notices', hint: 'Manage' },
+      { icon: '📊', label: 'Attendance', section: 'attendance', hint: 'View all' },
+      { icon: '📝', label: 'Homework', section: 'homework', hint: 'Manage' },
+      { icon: '💰', label: 'Fees', section: 'fees', hint: 'Manage' }
+    ],
+    teacher: [
+      { icon: '📢', label: 'Notices', section: 'notices', hint: 'View' },
+      { icon: '📊', label: 'Attendance', section: 'attendance', hint: 'Mark today' },
+      { icon: '📝', label: 'Homework', section: 'homework', hint: 'Assign' },
+      { icon: '🗓️', label: 'Timetable', section: 'timetable', hint: 'View' }
+    ],
+    student: [
+      { icon: '📢', label: 'Notices', section: 'notices', hint: 'View' },
+      { icon: '📊', label: 'Attendance', section: 'attendance', hint: 'My record' },
+      { icon: '📝', label: 'Homework', section: 'homework', hint: 'Pending' },
+      { icon: '📈', label: 'Results', section: 'results', hint: 'Marks' },
+      { icon: '🗓️', label: 'Timetable', section: 'timetable', hint: 'Class' },
+      { icon: '💰', label: 'Fees', section: 'fees', hint: 'My status' }
+    ],
+    parent: [
+      { icon: '📢', label: 'Notices', section: 'notices', hint: 'View' },
+      { icon: '📊', label: 'Attendance', section: 'attendance', hint: "Child's record" },
+      { icon: '📈', label: 'Results', section: 'results', hint: 'Marks' },
+      { icon: '💰', label: 'Fees', section: 'fees', hint: 'Status' }
+    ]
+  };
+  return cards[role] || cards.student;
+}
+
+// ============================================================
+// SECTIONS
+// ============================================================
+function showSection(section) {
+  const content = document.getElementById('content');
+  content.classList.remove('fade-in');
+  void content.offsetWidth;
+  content.classList.add('fade-in');
+  
+  if (section === 'notices') content.innerHTML = renderNotices();
+  else if (section === 'attendance') content.innerHTML = renderAttendance();
+  else if (section === 'homework') content.innerHTML = renderHomework();
+  else if (section === 'results') content.innerHTML = renderResults();
+  else if (section === 'timetable') content.innerHTML = renderTimetable();
+  else if (section === 'fees') content.innerHTML = renderFees();
+}
+
+// ---------- NOTICES ----------
+function renderNotices() {
+  const notices = DB.get('notices') || [];
+  const canManage = currentUser.role === 'admin';
+  
+  let html = `
+    <div class="flex items-center justify-between mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">📢 Notice Board</h2>
+      ${canManage ? '<button onclick="addNotice()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Add Notice</button>' : ''}
+    </div>
+    <div class="space-y-3">
+  `;
+  
+  if (notices.length === 0) {
+    html += '<p class="text-gray-500 text-center py-8">No notices yet.</p>';
+  } else {
+    html += notices.map(n => `
+      <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg">
+        <div class="flex justify-between items-start">
+          <h3 class="font-semibold text-gray-800">${n.title}</h3>
+          <span class="text-xs text-gray-500 ml-2 whitespace-nowrap">${n.date}</span>
+        </div>
+        <p class="text-gray-600 text-sm mt-1">${n.body}</p>
+        <p class="text-xs text-gray-500 mt-2">— ${n.by}</p>
+      </div>
+    `).join('');
+  }
+  html += '</div>';
+  return html;
+}
+
+function addNotice() {
+  const title = prompt('Notice title:');
+  if (!title) return;
+  const body = prompt('Notice body:');
+  if (!body) return;
+  
+  const notices = DB.get('notices') || [];
+  notices.unshift({ 
+    id: Date.now(), title, body, 
+    date: new Date().toISOString().split('T')[0],
+    by: currentUser.name 
+  });
+  DB.set('notices', notices);
+  showSection('notices');
+}
+
+// ---------- ATTENDANCE ----------
+function renderAttendance() {
+  const today = new Date().toISOString().split('T')[0];
+  const role = currentUser.role;
+  
+  if (role === 'admin' || role === 'teacher') {
+    const students = (DB.get('users') || []).filter(u => u.role === 'student');
+    const attendance = DB.get('attendance') || {};
+    
+    let html = `
+      <h2 class="text-2xl font-bold text-gray-800 mb-2">📊 Attendance</h2>
+      <p class="text-sm text-gray-500 mb-4">Today: ${today}</p>
+      <div class="overflow-x-auto">
+        <table class="w-full text-sm">
+          <thead class="bg-gray-100">
+            <tr>
+              <th class="text-left p-3 font-semibold">Student</th>
+              <th class="text-left p-3 font-semibold">Class</th>
+              <th class="text-left p-3 font-semibold">Today's Status</th>
+              <th class="text-left p-3 font-semibold">Action</th>
+            </tr>
+          </thead>
+          <tbody>
+    `;
+    
+    students.forEach(s => {
+      const status = attendance[s.id]?.[today] || 'Not marked';
+      const badgeColor = status === 'Present' ? 'bg-green-100 text-green-700' :
+                        status === 'Absent' ? 'bg-red-100 text-red-700' :
+                        'bg-gray-100 text-gray-600';
+      html += `
+        <tr class="border-b">
+          <td class="p-3 font-medium">${s.name}<br><span class="text-xs text-gray-500">${s.id}</span></td>
+          <td class="p-3">${s.class}</td>
+          <td class="p-3"><span class="px-2 py-1 rounded text-xs ${badgeColor}">${status}</span></td>
+          <td class="p-3">
+            <button onclick="markAttendance('${s.id}','Present')" class="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-1">✓ P</button>
+            <button onclick="markAttendance('${s.id}','Absent')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">✗ A</button>
+          </td>
+        </tr>
+      `;
+    });
+    html += '</tbody></table></div>';
+    return html;
+  }
+  
+  // Student / Parent view
+  const studentId = role === 'student' ? currentUser.id : currentUser.childId;
+  const attendance = DB.get('attendance')?.[studentId] || {};
+  const entries = Object.entries(attendance).sort().reverse();
+  const total = entries.length;
+  const present = entries.filter(([,s]) => s === 'Present').length;
+  const percent = total ? Math.round((present / total) * 100) : 0;
+  
+  return `
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">📊 My Attendance</h2>
+    <div class="grid grid-cols-3 gap-3 mb-6">
+      <div class="bg-blue-50 p-4 rounded-lg text-center">
+        <div class="text-2xl font-bold text-blue-700">${total}</div>
+        <div class="text-xs text-gray-600">Total Days</div>
+      </div>
+      <div class="bg-green-50 p-4 rounded-lg text-center">
+        <div class="text-2xl font-bold text-green-700">${present}</div>
+        <div class="text-xs text-gray-600">Present</div>
+      </div>
+      <div class="bg-purple-50 p-4 rounded-lg text-center">
+        <div class="text-2xl font-bold text-purple-700">${percent}%</div>
+        <div class="text-xs text-gray-600">Percentage</div>
+      </div>
+    </div>
+    <div class="space-y-2">
+      ${entries.length === 0 ? '<p class="text-gray-500 text-center py-8">No records yet.</p>' : 
+        entries.map(([date, status]) => `
+          <div class="flex justify-between items-center p-3 border rounded-lg">
+            <span class="text-gray-700">${date}</span>
+            <span class="px-3 py-1 rounded text-sm ${status === 'Present' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${status}</span>
+          </div>
+        `).join('')}
+    </div>
+  `;
+}
+
+function markAttendance(studentId, status) {
+  const today = new Date().toISOString().split('T')[0];
+  const attendance = DB.get('attendance') || {};
+  if (!attendance[studentId]) attendance[studentId] = {};
+  attendance[studentId][today] = status;
+  DB.set('attendance', attendance);
+  showSection('attendance');
+}
+
+// ---------- HOMEWORK ----------
+function renderHomework() {
+  const all = DB.get('homework') || [];
+  const role = currentUser.role;
+  const canAdd = role === 'teacher' || role === 'admin';
+  
+  let filtered = all;
+  if (role === 'student') filtered = all.filter(h => h.class === currentUser.class);
+  if (role === 'parent') {
+    const child = DB.get('users').find(u => u.id === currentUser.childId);
+    filtered = all.filter(h => h.class === child?.class);
+  }
+  
+  let html = `
+    <div class="flex justify-between items-center mb-4">
+      <h2 class="text-2xl font-bold text-gray-800">📝 Homework</h2>
+      ${canAdd ? '<button onclick="addHomework()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">+ Assign</button>' : ''}
+    </div>
+    <div class="space-y-3">
+  `;
+  
+  if (filtered.length === 0) {
+    html += '<p class="text-gray-500 text-center py-8">No homework assigned.</p>';
+  } else {
+    html += filtered.map(h => `
+      <div class="border rounded-lg p-4 hover:shadow-md transition">
+        <div class="flex justify-between items-start mb-1">
+          <div>
+            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">${h.subject}</span>
+            <span class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded ml-1">${h.class}</span>
+          </div>
+          <span class="text-xs text-red-500 font-medium">Due: ${h.due}</span>
+        </div>
+        <h3 class="font-semibold text-gray-800 mt-2">${h.title}</h3>
+        <p class="text-sm text-gray-600 mt-1">${h.desc}</p>
+        <p class="text-xs text-gray-500 mt-2">By ${h.by}</p>
+      </div>
+    `).join('');
+  }
+  html += '</div>';
+  return html;
+}
+
+function addHomework() {
+  const subject = prompt('Subject:');
+  if (!subject) return;
+  const title = prompt('Title:');
+  if (!title) return;
+  const desc = prompt('Description:');
+  const due = prompt('Due date (YYYY-MM-DD):');
+  
+  const hw = DB.get('homework') || [];
+  hw.unshift({
+    id: Date.now(), class: '10-A', subject, title, desc: desc || '-',
+    due: due || '2025-12-31', by: currentUser.name
+  });
+  DB.set('homework', hw);
+  showSection('homework');
+}
+
+// ---------- RESULTS ----------
+function renderResults() {
+  const role = currentUser.role;
+  let studentId = role === 'student' ? currentUser.id : 
+                  role === 'parent' ? currentUser.childId : null;
+  
+  if (!studentId) {
+    return '<p class="text-gray-500 text-center py-8">Results are shown per student. Login as a student to see results.</p>';
+  }
+  
+  const results = DB.get('results')?.[studentId] || [];
+  
+  if (results.length === 0) {
+    return '<p class="text-gray-500 text-center py-8">No results published yet.</p>';
+  }
+  
+  const total = results.reduce((a, r) => a + r.marks, 0);
+  const maxTotal = results.reduce((a, r) => a + r.total, 0);
+  const percent = maxTotal ? Math.round((total / maxTotal) * 100) : 0;
+  const grade = percent >= 90 ? 'A+' : percent >= 80 ? 'A' : percent >= 70 ? 'B' : percent >= 60 ? 'C' : 'D';
+  
+  return `
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">📈 Results</h2>
+    <div class="grid grid-cols-3 gap-3 mb-6">
+      <div class="bg-blue-50 p-4 rounded-lg text-center">
+        <div class="text-2xl font-bold text-blue-700">${total}/${maxTotal}</div>
+        <div class="text-xs text-gray-600">Marks</div>
+      </div>
+      <div class="bg-green-50 p-4 rounded-lg text-center">
+        <div class="text-2xl font-bold text-green-700">${percent}%</div>
+        <div class="text-xs text-gray-600">Percentage</div>
+      </div>
+      <div class="bg-purple-50 p-4 rounded-lg text-center">
+        <div class="text-2xl font-bold text-purple-700">${grade}</div>
+        <div class="text-xs text-gray-600">Grade</div>
+      </div>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-100">
+          <tr>
+            <th class="text-left p-3">Exam</th>
+            <th class="text-left p-3">Subject</th>
+            <th class="text-left p-3">Marks</th>
+            <th class="text-left p-3">Out of</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${results.map(r => `
+            <tr class="border-b">
+              <td class="p-3">${r.exam}</td>
+              <td class="p-3 font-medium">${r.subject}</td>
+              <td class="p-3">${r.marks}</td>
+              <td class="p-3">${r.total}</td>
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ---------- TIMETABLE ----------
+function renderTimetable() {
+  let classKey = '10-A';
+  if (currentUser.role === 'student') classKey = currentUser.class;
+  if (currentUser.role === 'parent') {
+    const child = DB.get('users').find(u => u.id === currentUser.childId);
+    classKey = child?.class || '10-A';
+  }
+  
+  const tt = DB.get('timetable')?.[classKey] || [];
+  
+  return `
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">🗓️ Timetable - Class ${classKey}</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-xs md:text-sm">
+        <thead class="bg-blue-100">
+          <tr>
+            <th class="p-2 text-left">Day</th>
+            ${[1,2,3,4,5,6,7].map(i => `<th class="p-2">P${i}</th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>
+          ${tt.map(row => `
+            <tr class="border-b">
+              <td class="p-2 font-semibold bg-gray-50">${row.day}</td>
+              ${row.periods.map(p => `
+                <td class="p-2 text-center ${p === 'Break' ? 'bg-yellow-50 text-yellow-700' : ''}">${p}</td>
+              `).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      </table>
+    </div>
+  `;
+}
+
+// ---------- FEES ----------
+function renderFees() {
+  const role = currentUser.role;
+  let studentId = role === 'student' ? currentUser.id : 
+                  role === 'parent' ? currentUser.childId : null;
+  
+  if (role === 'admin') {
+    const allFees = DB.get('fees') || {};
+    const students = DB.get('users').filter(u => u.role === 'student');
+    
+    let html = '<h2 class="text-2xl font-bold text-gray-800 mb-4">💰 Fee Status</h2><div class="space-y-3">';
+    students.forEach(s => {
+      const fees = allFees[s.id] || [];
+      const totalDue = fees.filter(f => f.status === 'Pending').reduce((a, f) => a + f.amount, 0);
+      html += `
+        <div class="border rounded-lg p-4">
+          <div class="flex justify-between items-center">
+            <div>
+              <h3 class="font-semibold">${s.name}</h3>
+              <p class="text-xs text-gray-500">${s.id} • ${s.class}</p>
+            </div>
+            <div class="text-right">
+              <div class="text-lg font-bold ${totalDue > 0 ? 'text-red-600' : 'text-green-600'}">₹${totalDue}</div>
+              <div class="text-xs text-gray-500">${totalDue > 0 ? 'Pending' : 'All Clear'}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    });
+    return html + '</div>';
+  }
+  
+  if (!studentId) return '<p class="text-gray-500 text-center py-8">No fee data available.</p>';
+  
+  const fees = DB.get('fees')?.[studentId] || [];
+  const totalDue = fees.filter(f => f.status === 'Pending').reduce((a, f) => a + f.amount, 0);
+  
+  return `
+    <h2 class="text-2xl font-bold text-gray-800 mb-4">💰 Fee Status</h2>
+    <div class="bg-${totalDue > 0 ? 'red' : 'green'}-50 border-l-4 border-${totalDue > 0 ? 'red' : 'green'}-500 p-4 rounded mb-4">
+      <div class="text-sm text-gray-600">Total Pending</div>
+      <div class="text-3xl font-bold text-${totalDue > 0 ? 'red' : 'green'}-700">₹${totalDue}</div>
+    </div>
+    <div class="space-y-2">
+      ${fees.length === 0 ? '<p class="text-gray-500 text-center py-8">No fee records.</p>' :
+        fees.map(f => `
+          <div class="border rounded-lg p-4 flex justify-between items-center">
+            <div>
+              <div class="font-semibold">${f.term}</div>
+              <div class="text-xs text-gray-500">Amount: ₹${f.amount} • Paid: ₹${f.paid}</div>
+            </div>
+            <span class="px-3 py-1 rounded text-xs font-medium ${f.status === 'Paid' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${f.status}</span>
+          </div>
+        `).join('')}
+    </div>
+  `;
+}
+
+// ============================================================
+// BOOT
+// ============================================================
+initData();
+
+// Auto-login if session exists
+const session = localStorage.getItem('rps_session');
+if (session) {
+  const user = DB.get('users').find(u => u.id === session);
+  if (user) { currentUser = user; showApp(); }
+}
+
+// Enter key to login
+document.getElementById('loginPass').addEventListener('keypress', e => {
+  if (e.key === 'Enter') login();
+});
+</script>
+</body>
+</html>
