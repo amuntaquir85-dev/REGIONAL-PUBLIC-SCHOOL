@@ -3,633 +3,1107 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Regional Public School</title>
+<title>Regional Public School — Management System</title>
 <script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-  body { font-family: 'Segoe UI', system-ui, sans-serif; }
-  .fade-in { animation: fadeIn 0.3s ease-in; }
-  @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-  .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
-  .card-hover { transition: all 0.2s ease; }
+  * { font-family: 'Inter', system-ui, sans-serif; }
+  body { background: #f8fafc; }
+  .fade-in { animation: fadeIn .25s ease-out; }
+  @keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+  .modal-in { animation: modalIn .2s ease-out; }
+  @keyframes modalIn { from{opacity:0;transform:scale(.95)} to{opacity:1;transform:scale(1)} }
+  .slide-up { animation: slideUp .3s ease-out; }
+  @keyframes slideUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  .tab-active { box-shadow: 0 4px 14px rgba(79,70,229,.25); }
 </style>
 </head>
-<body class="bg-gray-100 min-h-screen">
+<body>
 
-<!-- LOGIN SCREEN -->
-<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4">
-  <div class="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md fade-in">
-    <div class="text-center mb-6">
-      <div class="w-20 h-20 bg-blue-600 rounded-full mx-auto flex items-center justify-center text-white text-3xl mb-3">🏫</div>
-      <h1 class="text-2xl font-bold text-gray-800">Regional Public School</h1>
-      <p class="text-gray-500 text-sm mt-1">School Management Portal</p>
+<!-- LOGIN -->
+<div id="loginScreen" class="min-h-screen flex items-center justify-center p-4 bg-gradient-to-br from-indigo-50 via-white to-blue-50">
+  <div class="w-full max-w-md modal-in">
+    <div class="text-center mb-8">
+      <div class="w-20 h-20 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-2xl mx-auto flex items-center justify-center text-white text-4xl font-bold shadow-lg shadow-indigo-500/30 mb-4">R</div>
+      <h1 class="text-3xl font-bold text-slate-800">Regional Public School</h1>
+      <p class="text-slate-500 mt-1">Management System</p>
     </div>
-    
-    <div class="space-y-4">
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">User ID</label>
-        <input id="loginId" type="text" placeholder="e.g. admin / STU001" 
-          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
-      </div>
-      <div>
-        <label class="block text-sm font-medium text-gray-700 mb-1">Password</label>
-        <input id="loginPass" type="password" placeholder="Enter password" 
-          class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent outline-none">
-      </div>
-      <button onclick="login()" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 rounded-lg transition">
-        Login
-      </button>
-      <p id="loginErr" class="text-red-500 text-sm text-center hidden"></p>
-    </div>
-
-    <div class="mt-6 pt-4 border-t border-gray-200 text-xs text-gray-500 space-y-1">
-      <p class="font-semibold text-gray-700">Demo Credentials:</p>
-      <p>👑 Admin: <code class="bg-gray-100 px-1 rounded">admin</code> / <code class="bg-gray-100 px-1 rounded">admin123</code></p>
-      <p>👨‍🏫 Teacher: <code class="bg-gray-100 px-1 rounded">TCH001</code> / <code class="bg-gray-100 px-1 rounded">teacher123</code></p>
-      <p>👨‍🎓 Student: <code class="bg-gray-100 px-1 rounded">STU001</code> / <code class="bg-gray-100 px-1 rounded">student123</code></p>
-      <p>👨‍👧 Parent: <code class="bg-gray-100 px-1 rounded">PAR001</code> / <code class="bg-gray-100 px-1 rounded">parent123</code></p>
-    </div>
-  </div>
-</div>
-
-<!-- MAIN APP -->
-<div id="appScreen" class="hidden min-h-screen">
-  <!-- Top Nav -->
-  <nav class="bg-blue-700 text-white shadow-lg sticky top-0 z-40">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <span class="text-2xl">🏫</span>
+    <div class="bg-white rounded-2xl shadow-xl p-8 border border-slate-100">
+      <h2 class="text-xl font-semibold text-slate-800 mb-6">Sign In</h2>
+      <div class="space-y-4">
         <div>
-          <h1 class="font-bold text-lg leading-tight">Regional Public School</h1>
-          <p id="navUser" class="text-xs text-blue-200"></p>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">User ID</label>
+          <input id="loginId" type="text" placeholder="admin / STU001" autocomplete="off"
+            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+          <input id="loginPass" type="password" placeholder="••••••••"
+            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition">
+        </div>
+        <button onclick="login()" id="loginBtn" class="w-full bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold py-3 rounded-xl transition shadow-lg shadow-indigo-500/30">
+          Sign In
+        </button>
+        <p id="loginErr" class="text-red-500 text-sm text-center hidden"></p>
+      </div>
+      <div class="mt-6 pt-6 border-t border-slate-100">
+        <p class="text-xs text-slate-500 mb-2 font-medium">Quick Demo:</p>
+        <div class="grid grid-cols-2 gap-2">
+          <button onclick="quickFill('admin','admin123')" class="px-3 py-2 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 transition">👑 Admin</button>
+          <button onclick="quickFill('TCH001','teacher123')" class="px-3 py-2 bg-slate-50 hover:bg-indigo-50 border border-slate-200 rounded-lg text-xs font-medium text-slate-700 transition">👨‍🏫 Teacher</button>
         </div>
       </div>
-      <button onclick="logout()" class="bg-red-500 hover:bg-red-600 px-4 py-2 rounded-lg text-sm font-medium transition">
-        Logout
-      </button>
     </div>
-  </nav>
-
-  <div class="max-w-7xl mx-auto p-4">
-    <!-- Dashboard Cards -->
-    <div id="dashboard" class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6"></div>
-
-    <!-- Content Area -->
-    <div id="content" class="bg-white rounded-2xl shadow-md p-6 fade-in"></div>
+    <p class="text-center text-xs text-slate-400 mt-6">© 2025 Regional Public School</p>
   </div>
 </div>
+
+<!-- APP -->
+<div id="app" class="hidden min-h-screen">
+  <!-- TOP BAR -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-indigo-500 to-blue-600 rounded-xl flex items-center justify-center text-white font-bold shadow-md">R</div>
+        <div>
+          <div class="font-bold text-slate-800 leading-tight">Regional Public School</div>
+          <div class="text-xs text-slate-500">Management System</div>
+        </div>
+      </div>
+      <div class="flex items-center gap-2">
+        <div id="userBadge" class="hidden sm:flex items-center gap-2 px-3 py-1.5 bg-slate-100 rounded-lg"></div>
+        <button onclick="logout()" class="p-2 hover:bg-red-50 rounded-lg transition" title="Logout">
+          <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- TAB NAV -->
+  <nav class="bg-white border-b border-slate-200 sticky top-[64px] z-30 overflow-x-auto">
+    <div id="navTabs" class="max-w-7xl mx-auto px-2 flex gap-1 py-2"></div>
+  </nav>
+
+  <!-- MAIN -->
+  <main class="max-w-7xl mx-auto p-4 pb-20 md:pb-8">
+    <div id="content" class="fade-in"></div>
+  </main>
+</div>
+
+<!-- Modal Container -->
+<div id="modalRoot"></div>
+
+<!-- Toast Container -->
+<div id="toastRoot" class="fixed bottom-4 right-4 z-[100] space-y-2"></div>
 
 <script>
 // ============================================================
-// DATA LAYER - localStorage based (free forever, no backend)
+// CONSTANTS
+// ============================================================
+const CLASSES = ['Nur','UKG','1','2','3','4','5','6','7','8'];
+const MAX = 50;
+
+// ============================================================
+// DATA LAYER
 // ============================================================
 const DB = {
-  get: (k) => JSON.parse(localStorage.getItem('rps_' + k) || 'null'),
-  set: (k, v) => localStorage.setItem('rps_' + k, JSON.stringify(v))
+  get: k => JSON.parse(localStorage.getItem('rps_'+k) || 'null'),
+  set: (k,v) => localStorage.setItem('rps_'+k, JSON.stringify(v))
 };
 
-// Initialize with demo data on first run
 function initData() {
-  if (DB.get('initialized')) return;
-  
+  if (DB.get('init')) return;
   DB.set('users', [
-    { id: 'admin', pass: 'admin123', role: 'admin', name: 'Principal Sahab' },
-    { id: 'TCH001', pass: 'teacher123', role: 'teacher', name: 'Mr. Rahman', subject: 'Math' },
-    { id: 'TCH002', pass: 'teacher123', role: 'teacher', name: 'Ms. Fatima', subject: 'Science' },
-    { id: 'STU001', pass: 'student123', role: 'student', name: 'Muntazir Alam', class: '10-A', roll: 1 },
-    { id: 'STU002', pass: 'student123', role: 'student', name: 'Ayaan Khan', class: '10-A', roll: 2 },
-    { id: 'STU003', pass: 'student123', role: 'student', name: 'Zara Sheikh', class: '10-A', roll: 3 },
-    { id: 'PAR001', pass: 'parent123', role: 'parent', name: 'Mr. Alam (Parent)', childId: 'STU001' }
+    {id:'admin', pass:'admin123', role:'admin', name:'Principal Sahab'},
+    {id:'TCH001', pass:'teacher123', role:'teacher', name:'Mr. Rahman', subject:'Maths'},
+    {id:'TCH002', pass:'teacher123', role:'teacher', name:'Ms. Fatima', subject:'Science'}
   ]);
-
   DB.set('notices', [
-    { id: 1, title: 'Annual Exam Schedule Released', body: 'Annual exams will start from 15th March 2025. Check timetable section for details.', date: '2025-02-20', by: 'Principal' },
-    { id: 2, title: 'Parent-Teacher Meeting', body: 'PTM scheduled on 25th Feb 2025 from 10 AM to 1 PM. All parents are requested to attend.', date: '2025-02-18', by: 'Principal' },
-    { id: 3, title: 'Holiday Notice - Holi', body: 'School will remain closed from 13-15 March 2025 on account of Holi.', date: '2025-02-15', by: 'Principal' }
+    {id:1, title:'Welcome to Regional Public School', body:'Admin login karke Students section se har class mein naam add karein (max 50 per class).', date:new Date().toISOString().split('T')[0], by:'Principal'}
   ]);
-
-  DB.set('attendance', {
-    'STU001': { '2025-02-20': 'Present', '2025-02-21': 'Present', '2025-02-22': 'Absent' },
-    'STU002': { '2025-02-20': 'Present', '2025-02-21': 'Absent', '2025-02-22': 'Present' }
-  });
-
-  DB.set('results', {
-    'STU001': [
-      { exam: 'Mid Term', subject: 'Math', marks: 85, total: 100 },
-      { exam: 'Mid Term', subject: 'Science', marks: 78, total: 100 },
-      { exam: 'Mid Term', subject: 'English', marks: 92, total: 100 },
-      { exam: 'Mid Term', subject: 'Hindi', marks: 88, total: 100 }
-    ]
-  });
-
-  DB.set('timetable', {
-    '10-A': [
-      { day: 'Monday', periods: ['Math', 'Science', 'English', 'Hindi', 'Break', 'Computer', 'PE'] },
-      { day: 'Tuesday', periods: ['Science', 'Math', 'Hindi', 'English', 'Break', 'Social', 'Art'] },
-      { day: 'Wednesday', periods: ['English', 'Hindi', 'Math', 'Science', 'Break', 'Computer', 'PE'] },
-      { day: 'Thursday', periods: ['Hindi', 'English', 'Science', 'Math', 'Break', 'Social', 'Library'] },
-      { day: 'Friday', periods: ['Math', 'Science', 'English', 'Hindi', 'Break', 'Computer', 'Assembly'] }
-    ]
-  });
-
-  DB.set('homework', [
-    { id: 1, class: '10-A', subject: 'Math', title: 'Chapter 5 Exercise', desc: 'Solve Q1 to Q10 from Chapter 5', due: '2025-02-25', by: 'Mr. Rahman' },
-    { id: 2, class: '10-A', subject: 'Science', title: 'Physics Numericals', desc: 'Complete numericals from page 45-47', due: '2025-02-24', by: 'Ms. Fatima' }
-  ]);
-
-  DB.set('fees', {
-    'STU001': [
-      { term: 'Term 1', amount: 15000, paid: 15000, status: 'Paid', date: '2025-01-10' },
-      { term: 'Term 2', amount: 15000, paid: 0, status: 'Pending', date: '-' }
-    ],
-    'STU002': [
-      { term: 'Term 1', amount: 15000, paid: 15000, status: 'Paid', date: '2025-01-12' }
-    ]
-  });
-
-  DB.set('initialized', true);
+  DB.set('attendance', {});
+  DB.set('homework', []);
+  DB.set('results', {});
+  DB.set('fees', {});
+  DB.set('init', true);
 }
+
+// ============================================================
+// STATE
+// ============================================================
+let currentUser = null;
+let currentSection = 'dashboard';
+let currentClass = '1';
+let searchQuery = '';
+let attendanceClass = '1';
+
+const classLabel = c => c === 'Nur' ? 'Nursery' : c === 'UKG' ? 'UKG' : 'Class ' + c;
+const allStudents = () => (DB.get('users') || []).filter(u => u.role === 'student');
+const studentsInClass = c => allStudents().filter(s => s.class === c).sort((a,b) => (a.roll||0)-(b.roll||0));
+
+// ============================================================
+// TOAST
+// ============================================================
+function toast(msg, type='success') {
+  const colors = { success:'bg-green-500', error:'bg-red-500', info:'bg-blue-500', warning:'bg-amber-500' };
+  const icons = { success:'✓', error:'✕', info:'ℹ', warning:'⚠' };
+  const el = document.createElement('div');
+  el.className = `${colors[type]} text-white px-4 py-3 rounded-xl shadow-lg slide-up flex items-center gap-2 min-w-[200px] max-w-sm`;
+  el.innerHTML = `<span class="text-lg">${icons[type]}</span><span class="text-sm font-medium">${msg}</span>`;
+  document.getElementById('toastRoot').appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(()=>el.remove(), 300); }, 3000);
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(html, size='md') {
+  const sizes = { sm:'max-w-sm', md:'max-w-md', lg:'max-w-lg', xl:'max-w-2xl' };
+  const root = document.getElementById('modalRoot');
+  root.innerHTML = `
+    <div class="fixed inset-0 bg-black/50 backdrop-blur-sm z-50 flex items-center justify-center p-4" onclick="if(event.target===this) closeModal()">
+      <div class="bg-white rounded-2xl w-full ${sizes[size]} modal-in max-h-[90vh] overflow-y-auto">
+        ${html}
+      </div>
+    </div>`;
+}
+function closeModal() { document.getElementById('modalRoot').innerHTML = ''; }
 
 // ============================================================
 // AUTH
 // ============================================================
-let currentUser = null;
+function quickFill(id, pass) {
+  document.getElementById('loginId').value = id;
+  document.getElementById('loginPass').value = pass;
+}
 
 function login() {
+  const btn = document.getElementById('loginBtn');
   const id = document.getElementById('loginId').value.trim();
   const pass = document.getElementById('loginPass').value;
   const err = document.getElementById('loginErr');
-  
   const user = DB.get('users').find(u => u.id === id && u.pass === pass);
-  
   if (!user) {
     err.textContent = 'Invalid ID or password!';
     err.classList.remove('hidden');
     return;
   }
-  
   err.classList.add('hidden');
   currentUser = user;
   localStorage.setItem('rps_session', id);
-  showApp();
+  startApp();
 }
 
 function logout() {
   currentUser = null;
   localStorage.removeItem('rps_session');
-  document.getElementById('appScreen').classList.add('hidden');
+  document.getElementById('app').classList.add('hidden');
   document.getElementById('loginScreen').classList.remove('hidden');
   document.getElementById('loginId').value = '';
   document.getElementById('loginPass').value = '';
 }
 
-function showApp() {
+function startApp() {
   document.getElementById('loginScreen').classList.add('hidden');
-  document.getElementById('appScreen').classList.remove('hidden');
-  
-  const roleEmoji = { admin: '👑', teacher: '👨‍🏫', student: '👨‍🎓', parent: '👨‍👧' };
-  document.getElementById('navUser').textContent = 
-    `${roleEmoji[currentUser.role]} ${currentUser.name} (${currentUser.role.toUpperCase()})`;
-  
-  renderDashboard();
-  showSection('notices');
+  document.getElementById('app').classList.remove('hidden');
+  const emoji = {admin:'👑', teacher:'👨‍🏫', student:'👨‍🎓', parent:'👨‍👧'};
+  const cls = currentUser.class ? ` • ${classLabel(currentUser.class)}` : '';
+  document.getElementById('userBadge').innerHTML = `
+    <span class="text-lg">${emoji[currentUser.role]}</span>
+    <div>
+      <div class="text-xs font-semibold text-slate-800">${currentUser.name}${cls}</div>
+      <div class="text-[10px] text-slate-500 uppercase">${currentUser.role}</div>
+    </div>`;
+  if (currentUser.role === 'student' && currentUser.class) currentClass = currentUser.class;
+  renderNav();
+  navigate('dashboard');
+}
+
+// ============================================================
+// NAVIGATION
+// ============================================================
+const NAV_ITEMS = {
+  admin: [
+    { id:'dashboard', icon:'🏠', label:'Dashboard' },
+    { id:'students', icon:'👥', label:'Students' },
+    { id:'attendance', icon:'📊', label:'Attendance' },
+    { id:'homework', icon:'📝', label:'Homework' },
+    { id:'results', icon:'📈', label:'Results' },
+    { id:'timetable', icon:'🗓️', label:'Timetable' },
+    { id:'notices', icon:'📢', label:'Notices' },
+    { id:'fees', icon:'💰', label:'Fees' }
+  ],
+  teacher: [
+    { id:'dashboard', icon:'🏠', label:'Dashboard' },
+    { id:'students', icon:'👥', label:'Students' },
+    { id:'attendance', icon:'📊', label:'Attendance' },
+    { id:'homework', icon:'📝', label:'Homework' },
+    { id:'timetable', icon:'🗓️', label:'Timetable' },
+    { id:'notices', icon:'📢', label:'Notices' }
+  ],
+  student: [
+    { id:'dashboard', icon:'🏠', label:'Dashboard' },
+    { id:'attendance', icon:'📊', label:'Attendance' },
+    { id:'homework', icon:'📝', label:'Homework' },
+    { id:'results', icon:'📈', label:'Results' },
+    { id:'timetable', icon:'🗓️', label:'Timetable' },
+    { id:'notices', icon:'📢', label:'Notices' },
+    { id:'fees', icon:'💰', label:'Fees' }
+  ]
+};
+
+function renderNav() {
+  const items = NAV_ITEMS[currentUser.role] || NAV_ITEMS.student;
+  document.getElementById('navTabs').innerHTML = items.map(i => `
+    <button onclick="navigate('${i.id}')" class="flex-shrink-0 px-4 py-2 rounded-lg text-sm font-medium transition ${
+      currentSection === i.id ? 'bg-indigo-600 text-white tab-active' : 'text-slate-600 hover:bg-slate-100'
+    }">
+      <span class="mr-1">${i.icon}</span>${i.label}
+    </button>`).join('');
+}
+
+function navigate(section) {
+  currentSection = section;
+  searchQuery = '';
+  renderNav();
+  const content = document.getElementById('content');
+  content.classList.remove('fade-in'); void content.offsetWidth; content.classList.add('fade-in');
+  const map = { dashboard, students, attendance, homework, results, timetable, notices, fees };
+  content.innerHTML = (map[section] || dashboard)();
 }
 
 // ============================================================
 // DASHBOARD
 // ============================================================
-function renderDashboard() {
-  const dashboard = document.getElementById('dashboard');
-  const cards = getDashboardCards();
-  dashboard.innerHTML = cards.map(c => `
-    <button onclick="showSection('${c.section}')" 
-      class="card-hover bg-white p-4 rounded-xl shadow text-left">
-      <div class="text-3xl mb-2">${c.icon}</div>
-      <div class="font-semibold text-gray-800 text-sm">${c.label}</div>
-      <div class="text-xs text-gray-500 mt-1">${c.hint || ''}</div>
-    </button>
-  `).join('');
-}
-
-function getDashboardCards() {
-  const role = currentUser.role;
-  const cards = {
-    admin: [
-      { icon: '📢', label: 'Notices', section: 'notices', hint: 'Manage' },
-      { icon: '📊', label: 'Attendance', section: 'attendance', hint: 'View all' },
-      { icon: '📝', label: 'Homework', section: 'homework', hint: 'Manage' },
-      { icon: '💰', label: 'Fees', section: 'fees', hint: 'Manage' }
-    ],
-    teacher: [
-      { icon: '📢', label: 'Notices', section: 'notices', hint: 'View' },
-      { icon: '📊', label: 'Attendance', section: 'attendance', hint: 'Mark today' },
-      { icon: '📝', label: 'Homework', section: 'homework', hint: 'Assign' },
-      { icon: '🗓️', label: 'Timetable', section: 'timetable', hint: 'View' }
-    ],
-    student: [
-      { icon: '📢', label: 'Notices', section: 'notices', hint: 'View' },
-      { icon: '📊', label: 'Attendance', section: 'attendance', hint: 'My record' },
-      { icon: '📝', label: 'Homework', section: 'homework', hint: 'Pending' },
-      { icon: '📈', label: 'Results', section: 'results', hint: 'Marks' },
-      { icon: '🗓️', label: 'Timetable', section: 'timetable', hint: 'Class' },
-      { icon: '💰', label: 'Fees', section: 'fees', hint: 'My status' }
-    ],
-    parent: [
-      { icon: '📢', label: 'Notices', section: 'notices', hint: 'View' },
-      { icon: '📊', label: 'Attendance', section: 'attendance', hint: "Child's record" },
-      { icon: '📈', label: 'Results', section: 'results', hint: 'Marks' },
-      { icon: '💰', label: 'Fees', section: 'fees', hint: 'Status' }
-    ]
-  };
-  return cards[role] || cards.student;
-}
-
-// ============================================================
-// SECTIONS
-// ============================================================
-function showSection(section) {
-  const content = document.getElementById('content');
-  content.classList.remove('fade-in');
-  void content.offsetWidth;
-  content.classList.add('fade-in');
+function dashboard() {
+  const students = allStudents();
+  const teachers = (DB.get('users')||[]).filter(u => u.role === 'teacher');
+  const isAdmin = currentUser.role === 'admin';
   
-  if (section === 'notices') content.innerHTML = renderNotices();
-  else if (section === 'attendance') content.innerHTML = renderAttendance();
-  else if (section === 'homework') content.innerHTML = renderHomework();
-  else if (section === 'results') content.innerHTML = renderResults();
-  else if (section === 'timetable') content.innerHTML = renderTimetable();
-  else if (section === 'fees') content.innerHTML = renderFees();
-}
+  // Class-wise counts
+  const counts = {}; CLASSES.forEach(c => counts[c] = students.filter(s => s.class === c).length);
+  const totalStudents = students.length;
 
-// ---------- NOTICES ----------
-function renderNotices() {
-  const notices = DB.get('notices') || [];
-  const canManage = currentUser.role === 'admin';
-  
-  let html = `
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="text-2xl font-bold text-gray-800">📢 Notice Board</h2>
-      ${canManage ? '<button onclick="addNotice()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium">+ Add Notice</button>' : ''}
-    </div>
-    <div class="space-y-3">
-  `;
-  
-  if (notices.length === 0) {
-    html += '<p class="text-gray-500 text-center py-8">No notices yet.</p>';
-  } else {
-    html += notices.map(n => `
-      <div class="border-l-4 border-blue-500 bg-blue-50 p-4 rounded-r-lg">
-        <div class="flex justify-between items-start">
-          <h3 class="font-semibold text-gray-800">${n.title}</h3>
-          <span class="text-xs text-gray-500 ml-2 whitespace-nowrap">${n.date}</span>
+  if (currentUser.role === 'student') {
+    const myAtt = DB.get('attendance')?.[currentUser.id] || {};
+    const entries = Object.values(myAtt);
+    const present = entries.filter(v => v === 'Present').length;
+    const percent = entries.length ? Math.round((present/entries.length)*100) : 0;
+    const hw = (DB.get('homework')||[]).filter(h => h.class === currentUser.class);
+    return `
+      <div class="space-y-4">
+        <div class="bg-gradient-to-r from-indigo-500 to-blue-600 rounded-2xl p-6 text-white shadow-lg">
+          <p class="text-indigo-100 text-sm">Welcome back,</p>
+          <h2 class="text-2xl font-bold">${currentUser.name}</h2>
+          <p class="text-indigo-100 text-sm mt-1">${classLabel(currentUser.class)} • Roll ${currentUser.roll}</p>
         </div>
-        <p class="text-gray-600 text-sm mt-1">${n.body}</p>
-        <p class="text-xs text-gray-500 mt-2">— ${n.by}</p>
-      </div>
-    `).join('');
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          ${statCard('Attendance', percent+'%', '📊', 'green')}
+          ${statCard('Homework', hw.length, '📝', 'blue')}
+          ${statCard('Class', currentUser.class, '🎓', 'indigo')}
+          ${statCard('Roll No', currentUser.roll, '🔢', 'amber')}
+        </div>
+      </div>`;
   }
-  html += '</div>';
-  return html;
+
+  return `
+    <div class="space-y-4">
+      <div class="bg-gradient-to-r from-indigo-500 to-blue-600 rounded-2xl p-6 text-white shadow-lg">
+        <p class="text-indigo-100 text-sm">Welcome back,</p>
+        <h2 class="text-2xl font-bold">${currentUser.name}</h2>
+        <p class="text-indigo-100 text-sm mt-1">${new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'})}</p>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+        ${statCard('Total Students', totalStudents, '👥', 'indigo')}
+        ${statCard('Teachers', teachers.length, '👨‍🏫', 'green')}
+        ${statCard('Classes', CLASSES.length, '🏫', 'blue')}
+        ${statCard('Notices', (DB.get('notices')||[]).length, '📢', 'amber')}
+      </div>
+      ${isAdmin ? `
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+          <h3 class="font-semibold text-slate-800 mb-4 flex items-center gap-2">
+            <span>📊</span> Class-wise Students
+          </h3>
+          <div class="grid grid-cols-5 md:grid-cols-10 gap-2">
+            ${CLASSES.map(c => `
+              <button onclick="currentClass='${c}'; navigate('students')" class="p-3 bg-slate-50 hover:bg-indigo-50 rounded-xl text-center transition border border-slate-100 hover:border-indigo-200">
+                <div class="text-[10px] font-medium text-slate-500">${c==='Nur'?'NUR':c==='UKG'?'UKG':c}</div>
+                <div class="text-lg font-bold ${counts[c] >= MAX ? 'text-red-500' : 'text-indigo-600'}">${counts[c]}</div>
+                <div class="text-[9px] text-slate-400">/50</div>
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      ` : ''}
+      <div class="grid md:grid-cols-2 gap-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+          <h3 class="font-semibold text-slate-800 mb-3 flex items-center gap-2"><span>📢</span> Recent Notices</h3>
+          ${(DB.get('notices')||[]).slice(0,3).map(n => `
+            <div class="border-l-3 border-indigo-400 pl-3 py-2 mb-2">
+              <p class="font-medium text-sm text-slate-800">${n.title}</p>
+              <p class="text-xs text-slate-500 mt-0.5">${n.date}</p>
+            </div>
+          `).join('') || '<p class="text-sm text-slate-400">No notices yet</p>'}
+        </div>
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+          <h3 class="font-semibold text-slate-800 mb-3 flex items-center gap-2"><span>⚡</span> Quick Actions</h3>
+          <div class="grid grid-cols-2 gap-2">
+            ${isAdmin ? `
+              <button onclick="currentClass='1'; navigate('students')" class="p-3 bg-indigo-50 hover:bg-indigo-100 rounded-xl text-sm font-medium text-indigo-700 transition">👥 Manage Students</button>
+              <button onclick="navigate('attendance')" class="p-3 bg-green-50 hover:bg-green-100 rounded-xl text-sm font-medium text-green-700 transition">📊 Mark Attendance</button>
+              <button onclick="navigate('homework')" class="p-3 bg-blue-50 hover:bg-blue-100 rounded-xl text-sm font-medium text-blue-700 transition">📝 Assign HW</button>
+              <button onclick="navigate('notices')" class="p-3 bg-amber-50 hover:bg-amber-100 rounded-xl text-sm font-medium text-amber-700 transition">📢 Add Notice</button>
+            ` : `
+              <button onclick="navigate('attendance')" class="p-3 bg-green-50 hover:bg-green-100 rounded-xl text-sm font-medium text-green-700 transition">📊 Attendance</button>
+              <button onclick="navigate('homework')" class="p-3 bg-blue-50 hover:bg-blue-100 rounded-xl text-sm font-medium text-blue-700 transition">📝 Homework</button>
+            `}
+          </div>
+        </div>
+      </div>
+    </div>`;
 }
 
-function addNotice() {
-  const title = prompt('Notice title:');
-  if (!title) return;
-  const body = prompt('Notice body:');
-  if (!body) return;
+function statCard(label, value, icon, color) {
+  const colors = { indigo:'from-indigo-500 to-indigo-600', green:'from-green-500 to-green-600', blue:'from-blue-500 to-blue-600', amber:'from-amber-500 to-amber-600' };
+  return `
+    <div class="bg-white rounded-xl p-4 shadow-sm border border-slate-100">
+      <div class="w-10 h-10 rounded-lg bg-gradient-to-br ${colors[color]} flex items-center justify-center text-lg mb-2">${icon}</div>
+      <div class="text-2xl font-bold text-slate-800">${value}</div>
+      <div class="text-xs text-slate-500 mt-0.5">${label}</div>
+    </div>`;
+}
+
+// ============================================================
+// ⭐ STUDENTS — ADD / REMOVE / EDIT / SEARCH
+// ============================================================
+function students() {
+  const isAdmin = currentUser.role === 'admin';
+  const list = studentsInClass(currentClass).filter(s => 
+    !searchQuery || s.name.toLowerCase().includes(searchQuery.toLowerCase()) || s.id.toLowerCase().includes(searchQuery.toLowerCase())
+  );
+  const count = studentsInClass(currentClass).length;
+  const percent = Math.min(100, (count/MAX)*100);
+  const isFull = count >= MAX;
+
+  return `
+    <div class="space-y-4">
+      <!-- Progress Bar -->
+      <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-xl font-bold text-slate-800">${classLabel(currentClass)}</h2>
+            <p class="text-sm text-slate-500 mt-0.5">${count} of ${MAX} students enrolled</p>
+          </div>
+          <div class="text-right">
+            <div class="text-3xl font-bold ${isFull?'text-red-500':'text-indigo-600'}">${count}</div>
+            <div class="text-xs text-slate-500">students</div>
+          </div>
+        </div>
+        <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+          <div class="bg-gradient-to-r from-indigo-500 to-blue-600 h-2.5 rounded-full transition-all duration-500" style="width:${percent}%"></div>
+        </div>
+      </div>
+
+      <!-- Class Selector -->
+      <div class="bg-white rounded-2xl p-3 shadow-sm border border-slate-100">
+        <p class="text-xs font-semibold text-slate-500 uppercase mb-2 px-2">Select Class</p>
+        <div class="grid grid-cols-5 md:grid-cols-10 gap-1.5">
+          ${CLASSES.map(c => {
+            const cnt = studentsInClass(c).length;
+            const active = c === currentClass;
+            return `<button onclick="currentClass='${c}'; searchQuery=''; navigate('students')" 
+              class="py-2 px-1 rounded-lg text-xs font-medium transition ${
+                active ? 'bg-indigo-600 text-white shadow-md' : 'bg-slate-50 text-slate-700 hover:bg-indigo-50'
+              }">
+              <div>${c === 'Nur' ? 'NUR' : c === 'UKG' ? 'UKG' : c}</div>
+              <div class="text-[10px] mt-0.5 ${active ? 'text-indigo-200' : 'text-slate-400'}">${cnt}/${MAX}</div>
+            </button>`;
+          }).join('')}
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex flex-col md:flex-row gap-3">
+        <div class="flex-1 relative">
+          <svg class="w-5 h-5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+          <input id="searchInput" value="${searchQuery}" oninput="searchQuery=this.value; navigate('students'); setTimeout(()=>{const i=document.getElementById('searchInput'); if(i){i.focus(); i.setSelectionRange(i.value.length, i.value.length);}}, 10)"
+            placeholder="Search by name or ID..." 
+            class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:ring-2 focus:ring-indigo-500 focus:border-transparent outline-none transition">
+        </div>
+        ${isAdmin ? `
+          <div class="flex gap-2">
+            <button onclick="openAddStudent()" ${isFull?'disabled':''} class="flex-1 md:flex-none px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white text-sm font-semibold rounded-xl shadow-md shadow-indigo-500/25 transition flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"/></svg>
+              Add Student
+            </button>
+            <button onclick="openBulkAdd()" ${isFull?'disabled':''} class="flex-1 md:flex-none px-4 py-2.5 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 text-sm font-semibold rounded-xl transition flex items-center justify-center gap-1.5 disabled:opacity-50 disabled:cursor-not-allowed">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+              Bulk Add
+            </button>
+          </div>
+        ` : ''}
+      </div>
+
+      ${isFull && isAdmin ? `
+        <div class="bg-red-50 border border-red-200 rounded-xl p-4 flex items-center gap-3">
+          <span class="text-2xl">⚠️</span>
+          <div>
+            <p class="font-semibold text-red-800 text-sm">Class Full</p>
+            <p class="text-xs text-red-600">${MAX}/${MAX} seats bhare hue hain. Naya student add karne ke liye pehle kisi ko delete karein.</p>
+          </div>
+        </div>
+      ` : ''}
+
+      <!-- Student List -->
+      <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+        ${list.length === 0 ? `
+          <div class="p-12 text-center">
+            <div class="text-5xl mb-3">${searchQuery ? '🔍' : '👥'}</div>
+            <p class="text-slate-700 font-medium">${searchQuery ? 'No students match your search' : 'No students yet'}</p>
+            <p class="text-sm text-slate-400 mt-1">${searchQuery ? 'Try a different name' : isAdmin ? 'Click "Add Student" to enroll students' : 'Students will appear here'}</p>
+          </div>
+        ` : `
+          <div class="divide-y divide-slate-100">
+            ${list.map(s => studentRow(s, isAdmin)).join('')}
+          </div>
+        `}
+      </div>
+
+      ${isAdmin && count > 0 ? `
+        <div class="flex justify-end">
+          <button onclick="confirmClearClass()" class="px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg font-medium transition flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+            Clear This Class
+          </button>
+        </div>
+      ` : ''}
+    </div>`;
+}
+
+function studentRow(s, isAdmin) {
+  return `
+    <div class="p-4 flex items-center gap-3 hover:bg-slate-50 transition group">
+      <div class="w-11 h-11 rounded-full bg-gradient-to-br from-indigo-100 to-blue-100 flex items-center justify-center font-bold text-indigo-600 flex-shrink-0">
+        ${s.name.charAt(0).toUpperCase()}
+      </div>
+      <div class="flex-1 min-w-0">
+        <p class="font-semibold text-slate-800 truncate">${s.name}</p>
+        <div class="flex items-center gap-2 mt-0.5 text-xs text-slate-500">
+          <span class="font-mono">${s.id}</span>
+          <span>•</span>
+          <span>Roll ${s.roll}</span>
+          ${s.parent ? `<span>•</span><span class="truncate">${s.parent}</span>` : ''}
+        </div>
+      </div>
+      <span class="hidden sm:inline-block px-2.5 py-1 bg-indigo-50 text-indigo-700 text-xs font-medium rounded-md">${classLabel(s.class)}</span>
+      ${isAdmin ? `
+        <div class="flex gap-1 opacity-0 group-hover:opacity-100 transition">
+          <button onclick="openEditStudent('${s.id}')" class="p-2 hover:bg-amber-50 rounded-lg" title="Edit">
+            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+          </button>
+          <button onclick="confirmDeleteStudent('${s.id}')" class="p-2 hover:bg-red-50 rounded-lg" title="Delete">
+            <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+          </button>
+        </div>
+      ` : ''}
+    </div>`;
+}
+
+// ---- ADD STUDENT MODAL ----
+function openAddStudent() {
+  const existing = studentsInClass(currentClass);
+  if (existing.length >= MAX) { toast('Class is full!', 'error'); return; }
+  const nextRoll = findNextRoll(existing);
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Add Student</h3>
+          <p class="text-sm text-slate-500">${classLabel(currentClass)}</p>
+        </div>
+        <button onclick="closeModal()" class="p-2 hover:bg-slate-100 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Student Name <span class="text-red-500">*</span></label>
+          <input id="add_name" autofocus placeholder="e.g. Ayaan Khan" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Parent Name</label>
+          <input id="add_parent" placeholder="e.g. Mr. Khan (optional)" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Roll Number</label>
+          <input id="add_roll" type="number" value="${nextRoll}" min="1" max="${MAX}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+          <p class="text-xs text-slate-500 mt-1">Auto-suggested next available roll</p>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-6">
+        <button onclick="closeModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition">Cancel</button>
+        <button onclick="addStudent()" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md transition">Add Student</button>
+      </div>
+    </div>`);
+  setTimeout(() => document.getElementById('add_name')?.focus(), 100);
+}
+
+function addStudent() {
+  const name = document.getElementById('add_name').value.trim();
+  const parent = document.getElementById('add_parent').value.trim();
+  const roll = parseInt(document.getElementById('add_roll').value);
   
-  const notices = DB.get('notices') || [];
-  notices.unshift({ 
-    id: Date.now(), title, body, 
-    date: new Date().toISOString().split('T')[0],
-    by: currentUser.name 
-  });
-  DB.set('notices', notices);
-  showSection('notices');
+  if (!name) { toast('Name required!', 'error'); return; }
+  if (!roll || roll < 1 || roll > MAX) { toast('Valid roll (1-50) required!', 'error'); return; }
+  
+  const users = DB.get('users');
+  const existing = users.filter(u => u.role === 'student' && u.class === currentClass);
+  
+  if (existing.length >= MAX) { toast('Class is full!', 'error'); return; }
+  if (existing.some(s => s.name.toLowerCase() === name.toLowerCase())) { toast('Name already exists in this class', 'error'); return; }
+  if (existing.some(s => s.roll === roll)) { toast(`Roll ${roll} is already taken`, 'error'); return; }
+  
+  const id = genId(users);
+  users.push({ id, pass: 'student123', role: 'student', name, class: currentClass, roll, parent });
+  DB.set('users', users);
+  closeModal();
+  toast(`${name} added to ${classLabel(currentClass)}! ID: ${id}`, 'success');
+  navigate('students');
 }
 
-// ---------- ATTENDANCE ----------
-function renderAttendance() {
+function findNextRoll(existing) {
+  const used = new Set(existing.map(s => s.roll));
+  for (let i = 1; i <= MAX; i++) if (!used.has(i)) return i;
+  return MAX;
+}
+
+function genId(users) {
+  const nums = users.filter(u => u.role === 'student' && u.id.startsWith('STU'))
+    .map(u => parseInt(u.id.replace('STU','')) || 0);
+  const next = (nums.length ? Math.max(...nums) : 0) + 1;
+  return 'STU' + String(next).padStart(3, '0');
+}
+
+// ---- BULK ADD MODAL ----
+function openBulkAdd() {
+  const existing = studentsInClass(currentClass).length;
+  const remaining = MAX - existing;
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Bulk Add Students</h3>
+          <p class="text-sm text-slate-500">${classLabel(currentClass)} • ${remaining} seats available</p>
+        </div>
+        <button onclick="closeModal()" class="p-2 hover:bg-slate-100 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div class="bg-blue-50 border border-blue-200 rounded-xl p-3 mb-4 text-xs text-blue-800">
+        <strong>💡 Format:</strong> Ek line mein ek naam. Roll numbers auto-assign honge (1-${MAX}).<br>
+        <strong>Optional:</strong> <code class="bg-blue-100 px-1 rounded">Name, Parent Name</code> format bhi chalta hai.
+      </div>
+      <textarea id="bulk_names" rows="10" autofocus placeholder="Ali Khan&#10;Ayesha Sheikh&#10;Rohan Verma&#10;Fatima Noor, Mr. Noor&#10;Zoya Ali" 
+        class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-mono focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none"></textarea>
+      <div class="flex gap-2 mt-4">
+        <button onclick="closeModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition">Cancel</button>
+        <button onclick="bulkAddStudents()" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md transition">Add All</button>
+      </div>
+    </div>`, 'lg');
+  setTimeout(() => document.getElementById('bulk_names')?.focus(), 100);
+}
+
+function bulkAddStudents() {
+  const text = document.getElementById('bulk_names').value;
+  if (!text.trim()) { toast('Please enter some names', 'error'); return; }
+  const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
+  const users = DB.get('users');
+  const existing = users.filter(u => u.role === 'student' && u.class === currentClass);
+  const usedRolls = new Set(existing.map(s => s.roll));
+  const existingNames = new Set(existing.map(s => s.name.toLowerCase()));
+  let added = 0, dup = 0, full = 0, invalid = 0;
+  
+  for (const line of lines) {
+    const [name, parent] = line.split(',').map(x => x?.trim());
+    if (!name) { invalid++; continue; }
+    if (existing.length + added >= MAX) { full++; continue; }
+    if (existingNames.has(name.toLowerCase())) { dup++; continue; }
+    let roll = 1; while (usedRolls.has(roll)) roll++;
+    const id = genId(users);
+    users.push({ id, pass: 'student123', role: 'student', name, class: currentClass, roll, parent: parent || '' });
+    usedRolls.add(roll); existingNames.add(name.toLowerCase()); added++;
+  }
+  
+  DB.set('users', users);
+  closeModal();
+  const msgs = [`✅ ${added} students added`];
+  if (dup) msgs.push(`⚠️ ${dup} duplicates skipped`);
+  if (full) msgs.push(`❌ ${full} skipped (class full)`);
+  if (invalid) msgs.push(`⛔ ${invalid} invalid`);
+  toast(msgs.join(' • '), added > 0 ? 'success' : 'error');
+  navigate('students');
+}
+
+// ---- EDIT STUDENT ----
+function openEditStudent(id) {
+  const s = DB.get('users').find(u => u.id === id);
+  if (!s) return;
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center justify-between mb-4">
+        <div>
+          <h3 class="text-lg font-bold text-slate-800">Edit Student</h3>
+          <p class="text-sm text-slate-500 font-mono">${s.id}</p>
+        </div>
+        <button onclick="closeModal()" class="p-2 hover:bg-slate-100 rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg></button>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Name</label>
+          <input id="edit_name" value="${s.name}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-slate-700 mb-1.5">Parent Name</label>
+          <input id="edit_parent" value="${s.parent || ''}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Class</label>
+            <select id="edit_class" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+              ${CLASSES.map(c => `<option value="${c}" ${c===s.class?'selected':''}>${classLabel(c)}</option>`).join('')}
+            </select>
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-slate-700 mb-1.5">Roll</label>
+            <input id="edit_roll" type="number" value="${s.roll}" min="1" max="${MAX}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:ring-2 focus:ring-indigo-500 outline-none">
+          </div>
+        </div>
+      </div>
+      <div class="flex gap-2 mt-6">
+        <button onclick="closeModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition">Cancel</button>
+        <button onclick="saveEditStudent('${s.id}')" class="flex-1 px-4 py-2.5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-700 hover:to-blue-700 text-white font-semibold rounded-xl shadow-md transition">Save</button>
+      </div>
+    </div>`);
+}
+
+function saveEditStudent(id) {
+  const name = document.getElementById('edit_name').value.trim();
+  const parent = document.getElementById('edit_parent').value.trim();
+  const cls = document.getElementById('edit_class').value;
+  const roll = parseInt(document.getElementById('edit_roll').value);
+  
+  if (!name) { toast('Name required', 'error'); return; }
+  if (!roll || roll < 1 || roll > MAX) { toast('Valid roll required', 'error'); return; }
+  
+  const users = DB.get('users');
+  const s = users.find(u => u.id === id);
+  if (!s) return;
+  
+  // Check conflicts
+  const sameClass = users.filter(u => u.role === 'student' && u.class === cls && u.id !== id);
+  if (sameClass.some(x => x.roll === roll)) { toast(`Roll ${roll} already taken in ${classLabel(cls)}`, 'error'); return; }
+  if (sameClass.some(x => x.name.toLowerCase() === name.toLowerCase())) { toast('Name already exists in that class', 'error'); return; }
+  if (sameClass.length >= MAX && cls !== s.class) { toast(`Class ${classLabel(cls)} is full`, 'error'); return; }
+  
+  s.name = name; s.parent = parent; s.class = cls; s.roll = roll;
+  DB.set('users', users);
+  closeModal();
+  toast('Student updated successfully', 'success');
+  navigate('students');
+}
+
+// ---- DELETE STUDENT ----
+function confirmDeleteStudent(id) {
+  const s = DB.get('users').find(u => u.id === id);
+  if (!s) return;
+  openModal(`
+    <div class="p-6">
+      <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-800 text-center">Delete Student?</h3>
+      <p class="text-sm text-slate-500 text-center mt-2">Are you sure you want to remove <strong>${s.name}</strong> (${s.id}) from ${classLabel(s.class)}?</p>
+      <p class="text-xs text-red-600 bg-red-50 rounded-lg p-2 mt-3 text-center">This action cannot be undone</p>
+      <div class="flex gap-2 mt-6">
+        <button onclick="closeModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition">Cancel</button>
+        <button onclick="deleteStudent('${s.id}')" class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl shadow-md transition">Delete</button>
+      </div>
+    </div>`, 'sm');
+}
+
+function deleteStudent(id) {
+  const users = DB.get('users').filter(u => u.id !== id);
+  DB.set('users', users);
+  closeModal();
+  toast('Student deleted successfully', 'success');
+  navigate('students');
+}
+
+function confirmClearClass() {
+  const count = studentsInClass(currentClass).length;
+  if (count === 0) return;
+  openModal(`
+    <div class="p-6">
+      <div class="w-14 h-14 bg-red-100 rounded-full flex items-center justify-center mx-auto mb-4">
+        <svg class="w-7 h-7 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+      </div>
+      <h3 class="text-lg font-bold text-slate-800 text-center">Clear ${classLabel(currentClass)}?</h3>
+      <p class="text-sm text-slate-500 text-center mt-2">All <strong>${count} students</strong> will be deleted from this class. This cannot be undone.</p>
+      <div class="flex gap-2 mt-6">
+        <button onclick="closeModal()" class="flex-1 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-medium rounded-xl transition">Cancel</button>
+        <button onclick="clearClass()" class="flex-1 px-4 py-2.5 bg-red-500 hover:bg-red-600 text-white font-semibold rounded-xl shadow-md transition">Clear All</button>
+      </div>
+    </div>`, 'sm');
+}
+
+function clearClass() {
+  const users = DB.get('users').filter(u => !(u.role === 'student' && u.class === currentClass));
+  DB.set('users', users);
+  closeModal();
+  toast(`${classLabel(currentClass)} cleared`, 'success');
+  navigate('students');
+}
+
+// ============================================================
+// ATTENDANCE
+// ============================================================
+function attendance() {
   const today = new Date().toISOString().split('T')[0];
   const role = currentUser.role;
   
   if (role === 'admin' || role === 'teacher') {
-    const students = (DB.get('users') || []).filter(u => u.role === 'student');
-    const attendance = DB.get('attendance') || {};
+    const students = studentsInClass(attendanceClass);
+    const att = DB.get('attendance') || {};
     
-    let html = `
-      <h2 class="text-2xl font-bold text-gray-800 mb-2">📊 Attendance</h2>
-      <p class="text-sm text-gray-500 mb-4">Today: ${today}</p>
-      <div class="overflow-x-auto">
-        <table class="w-full text-sm">
-          <thead class="bg-gray-100">
-            <tr>
-              <th class="text-left p-3 font-semibold">Student</th>
-              <th class="text-left p-3 font-semibold">Class</th>
-              <th class="text-left p-3 font-semibold">Today's Status</th>
-              <th class="text-left p-3 font-semibold">Action</th>
-            </tr>
-          </thead>
-          <tbody>
-    `;
+    if (!students.length) {
+      return `
+        <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-100">
+          <h2 class="text-xl font-bold mb-4">📊 Attendance</h2>
+          <select onchange="attendanceClass=this.value; navigate('attendance')" class="px-3 py-2 border rounded-lg">
+            ${CLASSES.map(c => `<option value="${c}" ${c===attendanceClass?'selected':''}>${classLabel(c)}</option>`).join('')}
+          </select>
+          <p class="text-center text-slate-400 py-12">No students in this class.</p>
+        </div>`;
+    }
     
-    students.forEach(s => {
-      const status = attendance[s.id]?.[today] || 'Not marked';
-      const badgeColor = status === 'Present' ? 'bg-green-100 text-green-700' :
-                        status === 'Absent' ? 'bg-red-100 text-red-700' :
-                        'bg-gray-100 text-gray-600';
-      html += `
-        <tr class="border-b">
-          <td class="p-3 font-medium">${s.name}<br><span class="text-xs text-gray-500">${s.id}</span></td>
-          <td class="p-3">${s.class}</td>
-          <td class="p-3"><span class="px-2 py-1 rounded text-xs ${badgeColor}">${status}</span></td>
-          <td class="p-3">
-            <button onclick="markAttendance('${s.id}','Present')" class="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs mr-1">✓ P</button>
-            <button onclick="markAttendance('${s.id}','Absent')" class="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs">✗ A</button>
-          </td>
-        </tr>
-      `;
-    });
-    html += '</tbody></table></div>';
-    return html;
+    const present = students.filter(s => att[s.id]?.[today] === 'Present').length;
+    
+    return `
+      <div class="space-y-4">
+        <div class="bg-white rounded-2xl p-5 shadow-sm border border-slate-100">
+          <div class="flex flex-col md:flex-row md:items-center gap-3">
+            <div>
+              <h2 class="text-xl font-bold text-slate-800">📊 Attendance</h2>
+              <p class="text-sm text-slate-500">${today} • ${present}/${students.length} present</p>
+            </div>
+            <div class="flex gap-2 md:ml-auto">
+              <select onchange="attendanceClass=this.value; navigate('attendance')" class="px-3 py-2 border rounded-lg text-sm">
+                ${CLASSES.map(c => `<option value="${c}" ${c===attendanceClass?'selected':''}>${classLabel(c)}</option>`).join('')}
+              </select>
+              <button onclick="markAllAttendance('Present')" class="px-3 py-2 bg-green-500 text-white rounded-lg text-sm font-medium">✓ All Present</button>
+              <button onclick="markAllAttendance('Absent')" class="px-3 py-2 bg-red-500 text-white rounded-lg text-sm font-medium">✗ All Absent</button>
+            </div>
+          </div>
+        </div>
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-100 divide-y divide-slate-100">
+          ${students.map(s => {
+            const status = att[s.id]?.[today] || 'Not marked';
+            const color = status === 'Present' ? 'bg-green-100 text-green-700' : status === 'Absent' ? 'bg-red-100 text-red-700' : 'bg-slate-100 text-slate-500';
+            return `
+              <div class="p-3 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-indigo-100 flex items-center justify-center font-semibold text-indigo-600 text-sm">${s.roll}</div>
+                <div class="flex-1">
+                  <p class="font-medium text-slate-800 text-sm">${s.name}</p>
+                  <p class="text-xs text-slate-500 font-mono">${s.id}</p>
+                </div>
+                <span class="px-2 py-1 rounded text-xs font-medium ${color}">${status}</span>
+                <div class="flex gap-1">
+                  <button onclick="markAttendance('${s.id}','Present')" class="w-8 h-8 rounded-lg bg-green-100 text-green-700 hover:bg-green-200 font-bold text-sm transition">P</button>
+                  <button onclick="markAttendance('${s.id}','Absent')" class="w-8 h-8 rounded-lg bg-red-100 text-red-700 hover:bg-red-200 font-bold text-sm transition">A</button>
+                </div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
   }
   
-  // Student / Parent view
-  const studentId = role === 'student' ? currentUser.id : currentUser.childId;
-  const attendance = DB.get('attendance')?.[studentId] || {};
-  const entries = Object.entries(attendance).sort().reverse();
+  // Student view
+  const att = DB.get('attendance')?.[currentUser.id] || {};
+  const entries = Object.entries(att).sort((a,b) => b[0].localeCompare(a[0]));
   const total = entries.length;
-  const present = entries.filter(([,s]) => s === 'Present').length;
-  const percent = total ? Math.round((present / total) * 100) : 0;
+  const present = entries.filter(([,v]) => v === 'Present').length;
+  const percent = total ? Math.round((present/total)*100) : 0;
   
   return `
-    <h2 class="text-2xl font-bold text-gray-800 mb-4">📊 My Attendance</h2>
-    <div class="grid grid-cols-3 gap-3 mb-6">
-      <div class="bg-blue-50 p-4 rounded-lg text-center">
-        <div class="text-2xl font-bold text-blue-700">${total}</div>
-        <div class="text-xs text-gray-600">Total Days</div>
+    <div class="space-y-4">
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-xl p-4 shadow-sm border text-center"><div class="text-2xl font-bold text-blue-600">${total}</div><div class="text-xs text-slate-500 mt-1">Total Days</div></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border text-center"><div class="text-2xl font-bold text-green-600">${present}</div><div class="text-xs text-slate-500 mt-1">Present</div></div>
+        <div class="bg-white rounded-xl p-4 shadow-sm border text-center"><div class="text-2xl font-bold text-indigo-600">${percent}%</div><div class="text-xs text-slate-500 mt-1">Percentage</div></div>
       </div>
-      <div class="bg-green-50 p-4 rounded-lg text-center">
-        <div class="text-2xl font-bold text-green-700">${present}</div>
-        <div class="text-xs text-gray-600">Present</div>
+      <div class="bg-white rounded-2xl shadow-sm border divide-y">
+        ${entries.length ? entries.map(([date, s]) => `
+          <div class="p-3 flex justify-between items-center">
+            <span class="text-sm">${date}</span>
+            <span class="px-2 py-1 rounded text-xs font-medium ${s==='Present'?'bg-green-100 text-green-700':'bg-red-100 text-red-700'}">${s}</span>
+          </div>`).join('') : '<p class="p-8 text-center text-slate-400">No records yet</p>'}
       </div>
-      <div class="bg-purple-50 p-4 rounded-lg text-center">
-        <div class="text-2xl font-bold text-purple-700">${percent}%</div>
-        <div class="text-xs text-gray-600">Percentage</div>
-      </div>
-    </div>
-    <div class="space-y-2">
-      ${entries.length === 0 ? '<p class="text-gray-500 text-center py-8">No records yet.</p>' : 
-        entries.map(([date, status]) => `
-          <div class="flex justify-between items-center p-3 border rounded-lg">
-            <span class="text-gray-700">${date}</span>
-            <span class="px-3 py-1 rounded text-sm ${status === 'Present' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${status}</span>
-          </div>
-        `).join('')}
-    </div>
-  `;
+    </div>`;
 }
 
 function markAttendance(studentId, status) {
   const today = new Date().toISOString().split('T')[0];
-  const attendance = DB.get('attendance') || {};
-  if (!attendance[studentId]) attendance[studentId] = {};
-  attendance[studentId][today] = status;
-  DB.set('attendance', attendance);
-  showSection('attendance');
+  const att = DB.get('attendance') || {};
+  if (!att[studentId]) att[studentId] = {};
+  att[studentId][today] = status;
+  DB.set('attendance', att);
+  navigate('attendance');
 }
 
-// ---------- HOMEWORK ----------
-function renderHomework() {
-  const all = DB.get('homework') || [];
+function markAllAttendance(status) {
+  const today = new Date().toISOString().split('T')[0];
+  const att = DB.get('attendance') || {};
+  studentsInClass(attendanceClass).forEach(s => {
+    if (!att[s.id]) att[s.id] = {};
+    att[s.id][today] = status;
+  });
+  DB.set('attendance', att);
+  toast(`All marked ${status}`, 'success');
+  navigate('attendance');
+}
+
+// ============================================================
+// HOMEWORK
+// ============================================================
+function homework() {
   const role = currentUser.role;
-  const canAdd = role === 'teacher' || role === 'admin';
+  const canAdd = role === 'admin' || role === 'teacher';
+  const myClass = role === 'student' ? currentUser.class : null;
+  const all = DB.get('homework') || [];
+  const list = myClass ? all.filter(h => h.class === myClass) : all;
   
-  let filtered = all;
-  if (role === 'student') filtered = all.filter(h => h.class === currentUser.class);
-  if (role === 'parent') {
-    const child = DB.get('users').find(u => u.id === currentUser.childId);
-    filtered = all.filter(h => h.class === child?.class);
-  }
-  
-  let html = `
-    <div class="flex justify-between items-center mb-4">
-      <h2 class="text-2xl font-bold text-gray-800">📝 Homework</h2>
-      ${canAdd ? '<button onclick="addHomework()" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm">+ Assign</button>' : ''}
-    </div>
-    <div class="space-y-3">
-  `;
-  
-  if (filtered.length === 0) {
-    html += '<p class="text-gray-500 text-center py-8">No homework assigned.</p>';
-  } else {
-    html += filtered.map(h => `
-      <div class="border rounded-lg p-4 hover:shadow-md transition">
-        <div class="flex justify-between items-start mb-1">
-          <div>
-            <span class="text-xs bg-blue-100 text-blue-700 px-2 py-0.5 rounded">${h.subject}</span>
-            <span class="text-xs bg-gray-100 text-gray-700 px-2 py-0.5 rounded ml-1">${h.class}</span>
-          </div>
-          <span class="text-xs text-red-500 font-medium">Due: ${h.due}</span>
-        </div>
-        <h3 class="font-semibold text-gray-800 mt-2">${h.title}</h3>
-        <p class="text-sm text-gray-600 mt-1">${h.desc}</p>
-        <p class="text-xs text-gray-500 mt-2">By ${h.by}</p>
+  return `
+    <div class="space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-slate-800">📝 Homework ${myClass ? '— '+classLabel(myClass) : ''}</h2>
+        ${canAdd ? '<button onclick="openAddHomework()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold">+ Assign</button>' : ''}
       </div>
-    `).join('');
-  }
-  html += '</div>';
-  return html;
+      <div class="space-y-3">
+        ${list.length ? list.map(h => `
+          <div class="bg-white rounded-xl p-4 shadow-sm border">
+            <div class="flex justify-between items-start mb-2">
+              <div class="flex gap-2 flex-wrap">
+                <span class="px-2 py-0.5 bg-indigo-100 text-indigo-700 text-xs font-medium rounded">${h.subject}</span>
+                <span class="px-2 py-0.5 bg-slate-100 text-slate-700 text-xs font-medium rounded">${classLabel(h.class)}</span>
+              </div>
+              <span class="text-xs text-red-500 font-medium whitespace-nowrap">Due: ${h.due}</span>
+            </div>
+            <h3 class="font-semibold text-slate-800">${h.title}</h3>
+            <p class="text-sm text-slate-600 mt-1">${h.desc || ''}</p>
+            <p class="text-xs text-slate-400 mt-2">— ${h.by}</p>
+          </div>`).join('') : '<div class="bg-white rounded-2xl p-12 text-center text-slate-400 shadow-sm">No homework assigned yet</div>'}
+      </div>
+    </div>`;
+}
+
+function openAddHomework() {
+  openModal(`
+    <div class="p-6">
+      <h3 class="text-lg font-bold mb-4">Assign Homework</h3>
+      <div class="space-y-3">
+        <select id="hw_class" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl">
+          ${CLASSES.map(c => `<option value="${c}">${classLabel(c)}</option>`).join('')}
+        </select>
+        <input id="hw_subject" placeholder="Subject" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl">
+        <input id="hw_title" placeholder="Title" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl">
+        <textarea id="hw_desc" placeholder="Description" rows="3" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl"></textarea>
+        <input id="hw_due" type="date" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl">
+      </div>
+      <div class="flex gap-2 mt-5">
+        <button onclick="closeModal()" class="flex-1 px-4 py-2.5 bg-slate-100 rounded-xl font-medium">Cancel</button>
+        <button onclick="addHomework()" class="flex-1 px-4 py-2.5 bg-indigo-600 text-white rounded-xl font-semibold">Assign</button>
+      </div>
+    </div>`);
 }
 
 function addHomework() {
-  const subject = prompt('Subject:');
-  if (!subject) return;
-  const title = prompt('Title:');
-  if (!title) return;
-  const desc = prompt('Description:');
-  const due = prompt('Due date (YYYY-MM-DD):');
-  
   const hw = DB.get('homework') || [];
   hw.unshift({
-    id: Date.now(), class: '10-A', subject, title, desc: desc || '-',
-    due: due || '2025-12-31', by: currentUser.name
+    id: Date.now(),
+    class: document.getElementById('hw_class').value,
+    subject: document.getElementById('hw_subject').value,
+    title: document.getElementById('hw_title').value,
+    desc: document.getElementById('hw_desc').value,
+    due: document.getElementById('hw_due').value,
+    by: currentUser.name
   });
   DB.set('homework', hw);
-  showSection('homework');
+  closeModal();
+  toast('Homework assigned', 'success');
+  navigate('homework');
 }
 
-// ---------- RESULTS ----------
-function renderResults() {
+// ============================================================
+// RESULTS
+// ============================================================
+function results() {
   const role = currentUser.role;
-  let studentId = role === 'student' ? currentUser.id : 
-                  role === 'parent' ? currentUser.childId : null;
-  
-  if (!studentId) {
-    return '<p class="text-gray-500 text-center py-8">Results are shown per student. Login as a student to see results.</p>';
+  if (role === 'admin' || role === 'teacher') {
+    return `<div class="bg-white rounded-2xl p-8 text-center shadow-sm border">
+      <div class="text-5xl mb-3">📈</div>
+      <p class="text-slate-600">Results are viewed by students/parents.</p>
+      <p class="text-sm text-slate-400 mt-1">Students login to see their marks</p>
+    </div>`;
   }
-  
-  const results = DB.get('results')?.[studentId] || [];
-  
-  if (results.length === 0) {
-    return '<p class="text-gray-500 text-center py-8">No results published yet.</p>';
-  }
+  const results = DB.get('results')?.[currentUser.id] || [];
+  if (!results.length) return `<div class="bg-white rounded-2xl p-12 text-center shadow-sm"><div class="text-5xl mb-3">📈</div><p class="text-slate-400">No results published yet</p></div>`;
   
   const total = results.reduce((a, r) => a + r.marks, 0);
-  const maxTotal = results.reduce((a, r) => a + r.total, 0);
-  const percent = maxTotal ? Math.round((total / maxTotal) * 100) : 0;
-  const grade = percent >= 90 ? 'A+' : percent >= 80 ? 'A' : percent >= 70 ? 'B' : percent >= 60 ? 'C' : 'D';
+  const maxT = results.reduce((a, r) => a + r.total, 0);
+  const pct = maxT ? Math.round((total/maxT)*100) : 0;
+  const grade = pct >= 90 ? 'A+' : pct >= 80 ? 'A' : pct >= 70 ? 'B' : pct >= 60 ? 'C' : 'D';
   
   return `
-    <h2 class="text-2xl font-bold text-gray-800 mb-4">📈 Results</h2>
-    <div class="grid grid-cols-3 gap-3 mb-6">
-      <div class="bg-blue-50 p-4 rounded-lg text-center">
-        <div class="text-2xl font-bold text-blue-700">${total}/${maxTotal}</div>
-        <div class="text-xs text-gray-600">Marks</div>
+    <div class="space-y-4">
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white rounded-xl p-4 text-center shadow-sm border"><div class="text-2xl font-bold text-blue-600">${total}/${maxT}</div><div class="text-xs text-slate-500 mt-1">Marks</div></div>
+        <div class="bg-white rounded-xl p-4 text-center shadow-sm border"><div class="text-2xl font-bold text-green-600">${pct}%</div><div class="text-xs text-slate-500 mt-1">Percent</div></div>
+        <div class="bg-white rounded-xl p-4 text-center shadow-sm border"><div class="text-2xl font-bold text-purple-600">${grade}</div><div class="text-xs text-slate-500 mt-1">Grade</div></div>
       </div>
-      <div class="bg-green-50 p-4 rounded-lg text-center">
-        <div class="text-2xl font-bold text-green-700">${percent}%</div>
-        <div class="text-xs text-gray-600">Percentage</div>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border">
+        <table class="w-full text-sm">
+          <thead class="bg-slate-50"><tr>
+            <th class="text-left p-3 font-medium text-slate-600">Exam</th>
+            <th class="text-left p-3 font-medium text-slate-600">Subject</th>
+            <th class="text-right p-3 font-medium text-slate-600">Marks</th>
+            <th class="text-right p-3 font-medium text-slate-600">Total</th>
+          </tr></thead>
+          <tbody class="divide-y divide-slate-100">
+            ${results.map(r => `<tr><td class="p-3">${r.exam}</td><td class="p-3 font-medium">${r.subject}</td><td class="p-3 text-right">${r.marks}</td><td class="p-3 text-right text-slate-500">${r.total}</td></tr>`).join('')}
+          </tbody>
+        </table>
       </div>
-      <div class="bg-purple-50 p-4 rounded-lg text-center">
-        <div class="text-2xl font-bold text-purple-700">${grade}</div>
-        <div class="text-xs text-gray-600">Grade</div>
-      </div>
-    </div>
-    <div class="overflow-x-auto">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-100">
-          <tr>
-            <th class="text-left p-3">Exam</th>
-            <th class="text-left p-3">Subject</th>
-            <th class="text-left p-3">Marks</th>
-            <th class="text-left p-3">Out of</th>
-          </tr>
-        </thead>
-        <tbody>
-          ${results.map(r => `
-            <tr class="border-b">
-              <td class="p-3">${r.exam}</td>
-              <td class="p-3 font-medium">${r.subject}</td>
-              <td class="p-3">${r.marks}</td>
-              <td class="p-3">${r.total}</td>
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
+    </div>`;
 }
 
-// ---------- TIMETABLE ----------
-function renderTimetable() {
-  let classKey = '10-A';
-  if (currentUser.role === 'student') classKey = currentUser.class;
-  if (currentUser.role === 'parent') {
-    const child = DB.get('users').find(u => u.id === currentUser.childId);
-    classKey = child?.class || '10-A';
-  }
-  
-  const tt = DB.get('timetable')?.[classKey] || [];
-  
-  return `
-    <h2 class="text-2xl font-bold text-gray-800 mb-4">🗓️ Timetable - Class ${classKey}</h2>
-    <div class="overflow-x-auto">
-      <table class="w-full text-xs md:text-sm">
-        <thead class="bg-blue-100">
-          <tr>
-            <th class="p-2 text-left">Day</th>
-            ${[1,2,3,4,5,6,7].map(i => `<th class="p-2">P${i}</th>`).join('')}
-          </tr>
-        </thead>
-        <tbody>
-          ${tt.map(row => `
-            <tr class="border-b">
-              <td class="p-2 font-semibold bg-gray-50">${row.day}</td>
-              ${row.periods.map(p => `
-                <td class="p-2 text-center ${p === 'Break' ? 'bg-yellow-50 text-yellow-700' : ''}">${p}</td>
-              `).join('')}
-            </tr>
-          `).join('')}
-        </tbody>
-      </table>
-    </div>
-  `;
-}
-
-// ---------- FEES ----------
-function renderFees() {
+// ============================================================
+// TIMETABLE
+// ============================================================
+function timetable() {
   const role = currentUser.role;
-  let studentId = role === 'student' ? currentUser.id : 
-                  role === 'parent' ? currentUser.childId : null;
-  
-  if (role === 'admin') {
-    const allFees = DB.get('fees') || {};
-    const students = DB.get('users').filter(u => u.role === 'student');
-    
-    let html = '<h2 class="text-2xl font-bold text-gray-800 mb-4">💰 Fee Status</h2><div class="space-y-3">';
-    students.forEach(s => {
-      const fees = allFees[s.id] || [];
-      const totalDue = fees.filter(f => f.status === 'Pending').reduce((a, f) => a + f.amount, 0);
-      html += `
-        <div class="border rounded-lg p-4">
-          <div class="flex justify-between items-center">
-            <div>
-              <h3 class="font-semibold">${s.name}</h3>
-              <p class="text-xs text-gray-500">${s.id} • ${s.class}</p>
-            </div>
-            <div class="text-right">
-              <div class="text-lg font-bold ${totalDue > 0 ? 'text-red-600' : 'text-green-600'}">₹${totalDue}</div>
-              <div class="text-xs text-gray-500">${totalDue > 0 ? 'Pending' : 'All Clear'}</div>
-            </div>
-          </div>
-        </div>
-      `;
-    });
-    return html + '</div>';
-  }
-  
-  if (!studentId) return '<p class="text-gray-500 text-center py-8">No fee data available.</p>';
-  
-  const fees = DB.get('fees')?.[studentId] || [];
-  const totalDue = fees.filter(f => f.status === 'Pending').reduce((a, f) => a + f.amount, 0);
+  let cls = attendanceClass;
+  if (role === 'student') cls = currentUser.class;
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday'];
+  const periods = (cls === 'Nur' || cls === 'UKG')
+    ? ['Rhymes','Story','Activity','Drawing','Break','Play','Music']
+    : ['English','Hindi','Maths','Science','Break','Computer','PE'];
   
   return `
-    <h2 class="text-2xl font-bold text-gray-800 mb-4">💰 Fee Status</h2>
-    <div class="bg-${totalDue > 0 ? 'red' : 'green'}-50 border-l-4 border-${totalDue > 0 ? 'red' : 'green'}-500 p-4 rounded mb-4">
-      <div class="text-sm text-gray-600">Total Pending</div>
-      <div class="text-3xl font-bold text-${totalDue > 0 ? 'red' : 'green'}-700">₹${totalDue}</div>
-    </div>
-    <div class="space-y-2">
-      ${fees.length === 0 ? '<p class="text-gray-500 text-center py-8">No fee records.</p>' :
-        fees.map(f => `
-          <div class="border rounded-lg p-4 flex justify-between items-center">
-            <div>
-              <div class="font-semibold">${f.term}</div>
-              <div class="text-xs text-gray-500">Amount: ₹${f.amount} • Paid: ₹${f.paid}</div>
+    <div class="space-y-4">
+      <div class="bg-white rounded-2xl p-5 shadow-sm border">
+        <div class="flex justify-between items-center flex-wrap gap-2">
+          <h2 class="text-xl font-bold text-slate-800">🗓️ Timetable</h2>
+          ${(role === 'admin' || role === 'teacher') ? `
+            <select onchange="attendanceClass=this.value; navigate('timetable')" class="px-3 py-2 border rounded-lg text-sm">
+              ${CLASSES.map(c => `<option value="${c}" ${c===cls?'selected':''}>${classLabel(c)}</option>`).join('')}
+            </select>` : `<span class="px-3 py-1 bg-indigo-100 text-indigo-700 text-sm rounded-lg font-medium">${classLabel(cls)}</span>`}
+        </div>
+      </div>
+      <div class="bg-white rounded-2xl overflow-hidden shadow-sm border">
+        <div class="overflow-x-auto">
+          <table class="w-full text-xs">
+            <thead class="bg-indigo-50"><tr>
+              <th class="p-2 text-left font-medium text-indigo-900">Day</th>
+              ${[1,2,3,4,5,6,7].map(i => `<th class="p-2 text-center font-medium text-indigo-900">P${i}</th>`).join('')}
+            </tr></thead>
+            <tbody class="divide-y divide-slate-100">
+              ${days.map(d => `<tr><td class="p-2 font-semibold bg-slate-50">${d.slice(0,3)}</td>
+                ${periods.map(p => `<td class="p-2 text-center ${p==='Break'?'bg-amber-50 text-amber-700':''}">${p}</td>`).join('')}
+              </tr>`).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>`;
+}
+
+// ============================================================
+// NOTICES
+// ============================================================
+function notices() {
+  const isAdmin = currentUser.role === 'admin';
+  const list = DB.get('notices') || [];
+  return `
+    <div class="space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="text-xl font-bold text-slate-800">📢 Notice Board</h2>
+        ${isAdmin ? '<button onclick="openAddNotice()" class="px-4 py-2 bg-indigo-600 text-white rounded-xl text-sm font-semibold">+ Add Notice</button>' : ''}
+      </div>
+      <div class="space-y-3">
+        ${list.length ? list.map(n => `
+          <div class="bg-white rounded-xl p-4 shadow-sm border border-l-4 border-l-indigo-500">
+            <div class="flex justify-between items-start mb-1">
+              <h3 class="font-semibold text-slate-800">${n.title}</h3>
+              <span class="text-xs text-slate-500">${n.date}</span>
             </div>
-            <span class="px-3 py-1 rounded text-xs font-medium ${f.status === 'Paid' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">${f.status}</span>
-          </div>
-        `).join('')}
-    </div>
-  `;
+            <p class="text-sm text-slate-600">${n.body}</p>
+            <p class="text-xs text-slate-400 mt-2">— ${n.by}</p>
+          </div>`).join('') : '<div class="bg-white rounded-2xl p-12 text-center text-slate-400 shadow-sm">No notices yet</div>'}
+      </div>
+    </div>`;
+}
+
+function openAddNotice() {
+  openModal(`
+    <div class="p-6">
+      <h3 class="text-lg font-bold mb-4">Add Notice</h3>
+      <div class="space-y-3">
+        <input id="n_title" placeholder="Title" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl">
+        <textarea id="n_body" placeholder="Notice body" rows="4" class="w-full px-4 py-2.5 bg-slate-50 border rounded-xl"></textarea>
+      </div>
+      <div class="flex gap-2 mt-5">
+        <button onclick="closeModal()" class="flex-1 px-4 py-2.5 bg-slate-100 rounded-xl">Cancel</button>
+        <button onclick="addNotice()" class="flex-1 px-4 py-2.5 bg-indigo-600 text-white rounded-xl font-semibold">Post</button>
+      </div>
+    </div>`);
+}
+
+function addNotice() {
+  const list = DB.get('notices') || [];
+  list.unshift({
+    id: Date.now(),
+    title: document.getElementById('n_title').value,
+    body: document.getElementById('n_body').value,
+    date: new Date().toISOString().split('T')[0],
+    by: currentUser.name
+  });
+  DB.set('notices', list);
+  closeModal();
+  toast('Notice posted', 'success');
+  navigate('notices');
+}
+
+// ============================================================
+// FEES
+// ============================================================
+function fees() {
+  return `<div class="bg-white rounded-2xl p-8 text-center shadow-sm border">
+    <div class="text-5xl mb-3">💰</div>
+    <p class="text-slate-600">Fee management coming soon</p>
+    <p class="text-sm text-slate-400 mt-1">Contact admin for fee details</p>
+  </div>`;
 }
 
 // ============================================================
 // BOOT
 // ============================================================
 initData();
-
-// Auto-login if session exists
 const session = localStorage.getItem('rps_session');
 if (session) {
   const user = DB.get('users').find(u => u.id === session);
-  if (user) { currentUser = user; showApp(); }
+  if (user) { currentUser = user; startApp(); }
 }
-
-// Enter key to login
-document.getElementById('loginPass').addEventListener('keypress', e => {
-  if (e.key === 'Enter') login();
-});
+document.getElementById('loginPass').addEventListener('keypress', e => { if (e.key === 'Enter') login(); });
 </script>
 </body>
 </html>
